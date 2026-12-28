@@ -77,7 +77,7 @@
     "appium-xcuitest-driver": "^13.9.1",
     "eslint": "10.17.0",
     "eslint-plugin-security": "4.2.1",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "typescript": "7.0.2"
   },
   "overrides": {

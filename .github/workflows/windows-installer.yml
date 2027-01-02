@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       - name: Verify real owned ZAP runtime
         run: npm run verifier:verify-zap -- --install
+      - name: Verify real managed model
+        run: npm run verifier:verify-model -- --install
       - run: npm run release:check
       - name: Verify source bootstrap with private Node.js
         shell: pwsh

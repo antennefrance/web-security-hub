@@ -3385,7 +3385,7 @@ dependencies = [
 
 [[package]]
 name = "web-security-hub-desktop"
-version = "6.6.0"
+version = "7.0.0"
 dependencies = [
  "dunce",
  "libc",

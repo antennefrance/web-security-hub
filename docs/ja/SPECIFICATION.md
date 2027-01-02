@@ -231,6 +231,7 @@ Web Security Hub は、利用者自身の端末で動作する Web セキュリ�
 | GET | `/api/verifier/jobs/:jobId/report.html` | レポートの表示 |
 | POST | `/api/verifier/sast-sample` ほか | ソース検証（専用サンプル・許可した対象） |
 | POST／GET | `/api/verifier/zap-runtime/*` | ZAP 環境の導入・状態・取消 |
+| GET／POST | `/api/verifier/model-runtime`、`/install`、`/cancel`、`/remove` | 管理対象モデルの状態・導入・取消・削除 |
 | GET／POST | `/api/verifier/genetic/{defaults,jobs}`、`/jobs/:jobId`、`/jobs/:jobId/cancel` | 遺伝的探索・比較の開始・状態・取消 |
 | GET／POST | `/api/verifier/vex/{evidence,suggest,drafts}` ほか | OpenVEX の証拠一覧・提案・ドラフト操作・承認・改訂・書き出し |
 

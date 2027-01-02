@@ -51,18 +51,37 @@
 <ul>
 <li><strong>使わない</strong> が初期値です。モデルなしでも探索は完結します。</li>
 <li><strong>モック</strong> は、最良の候補の近傍を返す決定的な検証用の代役です。言語モデルではなく、操作を試すためのものです。</li>
-<li><strong>この端末のモデル</strong> は、<code>127.0.0.1</code> のOpenAI互換サーバー（例：llama.cppのserver）に接続します。送るのは型付きの候補値とスコアだけで、URL・認証情報・ファイル・証拠は送りません。
+<li><strong>アプリが管理するモデル</strong> は、利用者側の準備が要りません。選んでから <strong>導入</strong> を押します。手順は下にあります。</li>
+<li><strong>この端末のモデル</strong> は、<code>127.0.0.1</code> のOpenAI互換サーバーに接続します。送るのは型付きの候補値とスコアだけで、URL・認証情報・ファイル・証拠は送りません。
+接続先の例：llama.cppのserver（<code>http://127.0.0.1:8080</code>）、Ollama（<code>http://127.0.0.1:11434</code>、モデル名は <code>ollama list</code> の名前）、mlx_lmのserver（<code>http://127.0.0.1:8080</code>）。
+思考（reasoning）を行うモデルには、思考せずに直接答えるよう要求します。
+llama.cppとOllamaは応答の形をスキーマで強制します。mlx_lmのserverは強制しないため、モデルが決められた形で答えない場合は候補が採用されず、モデルなしで続きます。
+初回はモデルの読み込みで時間がかかり、時間切れになることがあります。事前に一度モデルを起動しておくと確実です。
 応答は厳密なスキーマと許可された値で検査します。不正・途中切れ・拒否・過大・重複の応答は実行せず、限られた回数の再試行後はモデルなしでGAを続けます。</li>
 <li>モデルはスコープ、プロファイル、HTTP試行上限を変更できません。GAの枠を置き換えた候補は、追加の試行を使いません。</li>
 <li>外部サービスへの送信は、この画面では提供しません。コマンドラインで、明示の許可フラグ、キーの環境変数名、費用上限が必要です。</li>
 </ul>
-<h2>6. 取消と保存</h2>
+<h3>管理対象のモデルを導入する</h3>
+<p><img src="images/genetic-model-ja.png" alt="探索の設定にある管理対象モデル" /></p>
+<ol>
+<li><strong>アプリが管理するモデル</strong> を選びます。モデル（Qwen2.5 1.5B Instruct）、実行環境（llama.cpp）、それぞれのライセンス、ダウンロード量（約1.1 GB）、必要な空き容量（約2.2 GB）が表示されます。</li>
+<li><strong>導入</strong> を押します。llama.cppとQwenの公式配布から固定した版を取得し、SHA-256で検証します。その間も他のタブを使えます。<strong>導入を取消</strong> を押すと、途中までのファイルは削除されます。</li>
+<li><strong>実行</strong> を押します。モデルは探索のために起動し（初回は1分ほどかかることがあります）、探索の終了・取消・アプリの終了で停止します。</li>
+<li><strong>削除</strong> を押すと、モデルと実行環境を消去します。</li>
+</ol>
+<p>導入したファイルは起動のたびに再検証し、変更があれば起動しません。モデルは <code>127.0.0.1</code> だけで待ち受け、実行ごとに新しい鍵を使い、オフラインで動きます。
+起動できないときは、他の大きなアプリを閉じて再試行するか、<strong>使わない</strong> で実行してください。探索中にモデルが止まった場合は、モデルの候補なしで探索を続けます。
+対応環境は、メモリ4 GB以上のApple SiliconのMac、Windows x64、Linux x64です。WindowsではCPUで動くため、時間がかかります。
+小さなモデルです。モデル候補の仕組みを試すためのもので、GA単独より良い結果を約束するものではありません。</p>
+<h2>6. 進捗、取消と保存</h2>
+<p>探索中は、状態表示に現在の世代、その世代で評価した候補数、使用したHTTP試行数、これまでの最良スコアが出ます。世代数は上限で、スコアが改善しなくなった場合などは早く終わることがあります。違反が見つかると、独立した再実行の確認中であることを表示します。</p>
 <p><strong>取消</strong> で実行中の探索や比較を止めます。取り消した比較は未完了と表示します。結果はJSONとHTMLでアプリの非公開データ領域に保存します。保存した結果には架空とはいえ正確な入力が含まれるため、公開しないでください。</p>
 <h2>コマンドラインで同じ探索を実行する</h2>
 <pre><code class="language-sh">npm run verifier:run -- --genetic-fixture --mode changed
 npm run verifier:run -- --genetic-fixture --mode changed --method rules
 npm run verifier:run -- --genetic-fixture --mode changed --llm mock
 npm run verifier:run -- --genetic-compare --llm mock
+npm run verifier:run -- --genetic-fixture --mode changed --llm managed
 </code></pre>
 <p>コマンドラインの利用にはソースの依存関係が必要です。通常のアプリ操作にコマンドは不要です。</p>
 </main></html>

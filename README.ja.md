@@ -31,10 +31,10 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v7.0.0/Web-Security-Hub_7.0.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v7.0.0/Web-Security-Hub_7.0.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.6.0)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v7.0.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.6.0
+      - uses: antennefrance/web-security-hub@v7.0.0
         with:
           path: .          # 検査するフォルダー
           fail-on: high    # critical, high, medium, low, info, none
@@ -212,7 +212,7 @@ node core/verifier/generated/cli/mcp.js --allow-run
 
 ### 遺伝的探索
 
-3つの条件が同時にそろったときだけ違反になる架空のサンプルを探索します。候補の選択・交叉・突然変異を世代ごとに繰り返し、同じ候補は2回実行しません。別のセッションで独立に再実行して確認できたものだけを結果として数えます。固定ルール、遺伝的アルゴリズム、言語モデルを併用した方式を、同じ試行上限と固定したseedで比較できます。言語モデルは任意で、初期状態では使いません。デスクトップ版で使えるのはこの端末（127.0.0.1）で動くモデルだけです。外部サービスへの送信はコマンドラインからのみで、明示の許可フラグ、APIキーを保持する環境変数名、費用の上限が必要です。[画像付きガイド](docs/training/GENETIC.ja.md)を参照してください。
+3つの条件が同時にそろったときだけ違反になる架空のサンプルを探索します。候補の選択・交叉・突然変異を世代ごとに繰り返し、同じ候補は2回実行しません。別のセッションで独立に再実行して確認できたものだけを結果として数えます。固定ルール、遺伝的アルゴリズム、言語モデルを併用した方式を、同じ試行上限と固定したseedで比較できます。言語モデルは任意で、初期状態では使いません。デスクトップ版で使えるのはこの端末で動くモデルだけです。小さなモデルをアプリから導入して使うか（約1.1 GB、操作したときだけダウンロード）、127.0.0.1で動く自分のサーバーに接続します。外部サービスへの送信はコマンドラインからのみで、明示の許可フラグ、APIキーを保持する環境変数名、費用の上限が必要です。[画像付きガイド](docs/training/GENETIC.ja.md)を参照してください。
 
 ```sh
 npm run verifier:run -- --genetic-fixture --mode changed

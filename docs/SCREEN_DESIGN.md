@@ -240,7 +240,8 @@ Source analysis / Sample / Authorized target / Input values / ZAP environment.
 | Action | Choice: Run once, Compare 3 methods | For comparison, state, method and seed are hidden |
 | Sample state | Choice: Baseline, Deliberately changed, Fixed | |
 | Search method | Choice: Genetic algorithm, Fixed rules only | A model cannot be used with fixed rules |
-| Model candidates (optional) | Choice: Off, Mock, Model on this machine | External services are not offered on the screen |
+| Model candidates (optional) | Choice: Off, Mock, Model managed by this app, Model on this machine | External services are not offered on the screen |
+| Managed model | Model and runtime names, licenses, download size, free space, state, progress bar, [Install] [Cancel install] [Remove] | For "Model managed by this app". Only the action that applies is shown. A run before installation is refused with an explanation |
 | Endpoint | URL | For "Model on this machine". 127.0.0.1 only |
 | Model name | Text | Same. Up to 128 characters |
 | Share of model candidates | Integer (0–100, %) | When a model is used |

@@ -51,18 +51,37 @@ Results depend on the seeds and the trial limit; raise the limit to compare unde
 <ul>
 <li><strong>Off</strong> is the default. The search is complete without a model.</li>
 <li><strong>Mock</strong> is a deterministic test stand-in that nudges the best candidates. It is not a language model; use it to try the workflow.</li>
-<li><strong>Model on this machine</strong> connects to an OpenAI-compatible server on <code>127.0.0.1</code> (for example a llama.cpp server). Only typed candidate values and scores are sent, never URLs, credentials, files or evidence.
+<li><strong>Model managed by this app</strong> needs no setup of your own. Choose it, then <strong>Install</strong>. See below.</li>
+<li><strong>Model on this machine</strong> connects to an OpenAI-compatible server on <code>127.0.0.1</code>. Only typed candidate values and scores are sent, never URLs, credentials, files or evidence.
+Examples: a llama.cpp server (<code>http://127.0.0.1:8080</code>), Ollama (<code>http://127.0.0.1:11434</code>, with a model name from <code>ollama list</code>) or an mlx_lm server (<code>http://127.0.0.1:8080</code>).
+Models that think (reason) before answering are asked to answer directly.
+llama.cpp and Ollama enforce the response shape with the schema. The mlx_lm server does not, so if the model does not answer in the required shape its candidates are not used and the search continues without the model.
+The first request may take long while the model loads and can time out. Start the model once beforehand to avoid this.
 Every reply is checked against a strict schema and the allowed values. An invalid, truncated, refused, oversized or duplicate reply is not executed; after a limited number of retries the GA continues without the model.</li>
 <li>The model cannot change the scope, profiles or HTTP trial limit. Candidates that replace part of the GA's slots do not consume extra trials.</li>
 <li>Sending to a remote service is intentionally not offered in this window. The command line needs an explicit permission flag, an environment variable name for the key and a cost ceiling.</li>
 </ul>
-<h2>6. Cancel and storage</h2>
+<h3>Install the managed model</h3>
+<p><img src="images/genetic-model-en.png" alt="Managed model in the search settings" /></p>
+<ol>
+<li>Select <strong>Model managed by this app</strong>. The panel shows the model (Qwen2.5 1.5B Instruct), its runtime (llama.cpp), their licenses, the download size (about 1.1 GB) and the free space needed (about 2.2 GB).</li>
+<li>Choose <strong>Install</strong>. The files come from the official llama.cpp and Qwen releases at fixed versions and are checked with SHA-256. You can use other tabs meanwhile, or choose <strong>Cancel install</strong>; an incomplete download is deleted.</li>
+<li>Choose <strong>Run</strong>. The model starts for the search, which can take a minute the first time, and stops when the search ends, is cancelled or the app closes.</li>
+<li><strong>Remove</strong> deletes the model and its runtime.</li>
+</ol>
+<p>The installed files are checked again before every start; if any of them changed, the model is not started. The model listens only on <code>127.0.0.1</code> with a key that is new for each run, and runs offline.
+If it cannot start, close other large applications and retry, or run with <strong>Off</strong>. If it stops during a search, the search continues without model candidates.
+Supported: Apple silicon Mac, Windows x64 and Linux x64 with at least 4 GB of memory. On Windows the model runs on the processor and is slower.
+This is a small model. It shows how model candidates work; it does not promise better results than the GA alone.</p>
+<h2>6. Progress, cancel and storage</h2>
+<p>While a search runs, the status line shows the current generation, candidates evaluated in it, HTTP trials used and the best score so far. The generation count is the upper limit; a search can stop earlier, for example when scores stop improving. After a violation is found, the line shows that the independent re-execution is running.</p>
 <p><strong>Cancel</strong> stops the current search or comparison; a cancelled comparison is marked incomplete. Results are stored as JSON and HTML in the application's private data directory. The stored report contains the exact synthetic inputs, so do not publish it.</p>
 <h2>Use the same search from the CLI</h2>
 <pre><code class="language-sh">npm run verifier:run -- --genetic-fixture --mode changed
 npm run verifier:run -- --genetic-fixture --mode changed --method rules
 npm run verifier:run -- --genetic-fixture --mode changed --llm mock
 npm run verifier:run -- --genetic-compare --llm mock
+npm run verifier:run -- --genetic-fixture --mode changed --llm managed
 </code></pre>
-<p>Source dependencies are required for CLI use. Ordinary application operations need no commands.</p>
+<p><code>--llm managed</code> uses the model installed in the application. Source dependencies are required for CLI use. Ordinary application operations need no commands.</p>
 </main></html>

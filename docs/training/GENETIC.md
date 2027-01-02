@@ -50,6 +50,7 @@ Results depend on the seeds and the trial limit; raise the limit to compare unde
 
 - **Off** is the default. The search is complete without a model.
 - **Mock** is a deterministic test stand-in that nudges the best candidates. It is not a language model; use it to try the workflow.
+- **Model managed by this app** needs no setup of your own. Choose it, then **Install**. See below.
 - **Model on this machine** connects to an OpenAI-compatible server on `127.0.0.1`. Only typed candidate values and scores are sent, never URLs, credentials, files or evidence.
   Examples: a llama.cpp server (`http://127.0.0.1:8080`), Ollama (`http://127.0.0.1:11434`, with a model name from `ollama list`) or an mlx_lm server (`http://127.0.0.1:8080`).
   Models that think (reason) before answering are asked to answer directly.
@@ -58,6 +59,20 @@ Results depend on the seeds and the trial limit; raise the limit to compare unde
   Every reply is checked against a strict schema and the allowed values. An invalid, truncated, refused, oversized or duplicate reply is not executed; after a limited number of retries the GA continues without the model.
 - The model cannot change the scope, profiles or HTTP trial limit. Candidates that replace part of the GA's slots do not consume extra trials.
 - Sending to a remote service is intentionally not offered in this window. The command line needs an explicit permission flag, an environment variable name for the key and a cost ceiling.
+
+### Install the managed model
+
+![Managed model in the search settings](images/genetic-model-en.png)
+
+1. Select **Model managed by this app**. The panel shows the model (Qwen2.5 1.5B Instruct), its runtime (llama.cpp), their licenses, the download size (about 1.1 GB) and the free space needed (about 2.2 GB).
+2. Choose **Install**. The files come from the official llama.cpp and Qwen releases at fixed versions and are checked with SHA-256. You can use other tabs meanwhile, or choose **Cancel install**; an incomplete download is deleted.
+3. Choose **Run**. The model starts for the search, which can take a minute the first time, and stops when the search ends, is cancelled or the app closes.
+4. **Remove** deletes the model and its runtime.
+
+The installed files are checked again before every start; if any of them changed, the model is not started. The model listens only on `127.0.0.1` with a key that is new for each run, and runs offline.
+If it cannot start, close other large applications and retry, or run with **Off**. If it stops during a search, the search continues without model candidates.
+Supported: Apple silicon Mac, Windows x64 and Linux x64 with at least 4 GB of memory. On Windows the model runs on the processor and is slower.
+This is a small model. It shows how model candidates work; it does not promise better results than the GA alone.
 
 ## 6. Progress, cancel and storage
 
@@ -72,6 +87,7 @@ npm run verifier:run -- --genetic-fixture --mode changed
 npm run verifier:run -- --genetic-fixture --mode changed --method rules
 npm run verifier:run -- --genetic-fixture --mode changed --llm mock
 npm run verifier:run -- --genetic-compare --llm mock
+npm run verifier:run -- --genetic-fixture --mode changed --llm managed
 ```
 
-Source dependencies are required for CLI use. Ordinary application operations need no commands.
+`--llm managed` uses the model installed in the application. Source dependencies are required for CLI use. Ordinary application operations need no commands.

@@ -42,6 +42,10 @@ const count = (value: unknown): number | null => typeof value === 'number' && Nu
 export function createLocalProvider(endpoint: string, model: string, fetcher: typeof fetch = fetch): LlmProvider {
   return createChatProvider(new URL(LLM_LIMITS.chatPath, validateLoopbackEndpoint(endpoint)), model, {}, LOCAL_RUNTIME_CONTROLS, fetcher);
 }
+/** The managed model's own loopback server; the key exists only for that server's lifetime. */
+export function createOwnedProvider(endpoint: string, model: string, key: string, fetcher: typeof fetch = fetch): LlmProvider {
+  return createChatProvider(new URL(LLM_LIMITS.chatPath, validateLoopbackEndpoint(endpoint)), model, { authorization: `Bearer ${key}` }, LOCAL_RUNTIME_CONTROLS, fetcher);
+}
 /** Same wire format for an explicitly permitted https origin; the key is supplied by the caller and never recorded. */
 export function createRemoteProvider(endpoint: string, model: string, apiKey: string, fetcher: typeof fetch = fetch): LlmProvider {
   if (!apiKey) throw Error('Missing LLM API key');

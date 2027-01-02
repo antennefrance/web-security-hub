@@ -1,9 +1,10 @@
 import { TRANSPORT } from './config';
 import { LLM_LIMITS } from './llmConfig';
+import { MANAGED_MODEL } from './modelRuntimeConfig';
 import type { LlmMode, LlmSettings } from './llmTypes';
 
 const KEYS = ['version', 'mode', 'endpoint', 'sendPermission', 'apiKeyEnv', 'pricing', 'maxCost', 'model', 'candidateRatio', 'maxCalls', 'maxRetries', 'maxOutputBytes', 'maxResponseTokens', 'maxTotalTokens', 'timeoutMs'];
-const MODES: readonly LlmMode[] = ['disabled', 'mock', 'local', 'remote'];
+const MODES: readonly LlmMode[] = ['disabled', 'mock', 'managed', 'local', 'remote'];
 function bounded(input: unknown, minimum: number, maximum: number, integer = true): number {
   if (typeof input !== 'number' || !Number.isFinite(input) || input < minimum || input > maximum || integer && !Number.isInteger(input)) throw Error('Invalid LLM setting range');
   return input;
@@ -31,6 +32,7 @@ export function validateLlmSettings(input: unknown): LlmSettings {
   if (value.version !== LLM_LIMITS.version || !mode) throw Error('Unsupported LLM settings');
   const networked = mode === 'local' || mode === 'remote';
   if (typeof value.model !== 'string' || value.model.length > LLM_LIMITS.maximumModelLength || networked && !value.model) throw Error('Invalid LLM model');
+  if (mode === 'managed' && value.model !== MANAGED_MODEL.id) throw Error('Invalid managed model');
   if (networked ? value.endpoint === null : value.endpoint !== null) throw Error('LLM endpoint does not match mode');
   if (typeof value.sendPermission !== 'boolean' || (mode === 'remote') !== value.sendPermission) throw Error('Remote sending requires explicit permission');
   if (mode === 'remote' ? typeof value.apiKeyEnv !== 'string' || !new RegExp(LLM_LIMITS.apiKeyPattern).test(value.apiKeyEnv) : value.apiKeyEnv !== null) throw Error('Invalid API key variable');

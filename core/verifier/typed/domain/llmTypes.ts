@@ -1,12 +1,12 @@
 import type { GenomeSpace } from './geneticGenome';
 import type { Scalar } from './types';
 
-export type LlmMode = 'disabled' | 'mock' | 'local' | 'remote';
+export type LlmMode = 'disabled' | 'mock' | 'managed' | 'local' | 'remote';
 /** Operational policy; the model never receives URLs, credentials, files or shell access. */
 export interface LlmSettings {
   readonly version: 'llm-v1';
   readonly mode: LlmMode;
-  /** Numeric loopback HTTP origin for mode "local"; null otherwise. */
+  /** Numeric loopback HTTP origin for mode "local"; null otherwise. Mode "managed" starts its own server. */
   readonly endpoint: string | null;
   /** Explicit consent to send redacted prompts to a non-loopback https origin; only valid for mode "remote". */
   readonly sendPermission: boolean;

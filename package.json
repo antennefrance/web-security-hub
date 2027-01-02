@@ -54,6 +54,8 @@
     "sast:verify-ui": "node scripts/verify-sast-mapping-ui.js",
     "presast:verify-ui": "npm run build:verifier",
     "verifier:verify-zap": "node scripts/verify-verifier-zap.js",
+    "verifier:verify-model": "node scripts/verify-managed-model.js",
+    "preverifier:verify-model": "npm run build:verifier",
     "preverifier:verify-zap": "npm run build:verifier",
     "lint": "eslint . --max-warnings 0"
   },

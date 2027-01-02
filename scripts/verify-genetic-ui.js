@@ -55,7 +55,7 @@ const settled = () => !document.getElementById('geneticRun').disabled && documen
     if (errors.length) throw Error(errors.join('\n'));
     const manifestFile = path.join(root, 'docs/training/images/manifest.json'); const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     manifest.images = manifest.images.filter(image => !String(image.step).startsWith('genetic-'));
-    for (const lang of ['ja', 'en']) for (const step of ['genetic-run', 'genetic-compare']) manifest.images.push({ lang, step, file: `docs/training/images/${step}-${lang}.png`, viewport: { width: 1280, height: 768 } });
+    for (const lang of ['ja', 'en']) for (const step of ['genetic-run', 'genetic-compare', 'genetic-model']) manifest.images.push({ lang, step, file: `docs/training/images/${step}-${lang}.png`, viewport: { width: 1280, height: 768 } });
     fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
     fs.mkdirSync(path.join(root, 'artifacts/desktop'), { recursive: true });
     fs.writeFileSync(path.join(root, 'artifacts/desktop/genetic-ui-verification.json'), JSON.stringify({ checks, errors, layout: 'JA/EN 1440x968,1280x768,960x648' }, null, 2));

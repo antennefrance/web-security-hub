@@ -314,7 +314,7 @@ Generation limit, stagnation (the best value did not improve for the given numbe
 
 | Item | Content |
 |---|---|
-| Mode | Off / mock / model on this machine / external service |
+| Mode | Off / mock / model managed by the app / model on this machine / external service |
 | Destination | Numeric loopback HTTP for a model on this machine. For an external service, an https origin without credentials, path or query |
 | Model name | Name passed to the destination |
 | Share of candidates | The share of non-elite slots given to the model (default 25%). Separate from the GA's crossover and mutation rates |

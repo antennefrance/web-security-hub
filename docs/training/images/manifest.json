@@ -408,6 +408,24 @@
         "width": 1280,
         "height": 768
       }
+    },
+    {
+      "lang": "ja",
+      "step": "genetic-model",
+      "file": "docs/training/images/genetic-model-ja.png",
+      "viewport": {
+        "width": 1280,
+        "height": 768
+      }
+    },
+    {
+      "lang": "en",
+      "step": "genetic-model",
+      "file": "docs/training/images/genetic-model-en.png",
+      "viewport": {
+        "width": 1280,
+        "height": 768
+      }
     }
   ],
   "runs": [

@@ -1,7 +1,7 @@
 'use strict';
 // Dependency audit gate. Production dependencies must be clean; the full tree
-// (including development tools) fails on any advisory except the narrowly
-// scoped, expiring exceptions below. Anything new, at any severity, fails.
+// (including development tools) fails on any advisory except narrowly scoped,
+// expiring exceptions listed below. Anything new, at any severity, fails.
 const { spawnSync } = require('child_process');
 
 /**
@@ -10,14 +10,7 @@ const { spawnSync } = require('child_process');
  */
 // Add entries as { advisory, path, expires: 'YYYY-MM-DD', reason } only when an
 // advisory cannot be removed by an update or override.
-const DOMUTILS_REASON = 'Fixed only in domutils 4.1, which breaks cheerio 1.2 (cheerio-select 2.1 needs css-select 5 / domutils 3). '
-  + 'Reached through webdriverio -> cheerio, used only by webdriverio getHTML(), which this project does not call. '
-  + 'Remove when cheerio ships a domutils 4 compatible release.';
-const ACCEPTED = [
-  'GHSA-42h4-gpjh-8xhf', 'GHSA-5pwf-qwq7-cwxj', 'GHSA-67qx-9g9r-35qr',
-  'GHSA-f3vc-4w2g-4762', 'GHSA-pvqx-4ghw-x6gp', 'GHSA-qx47-vpjg-465w',
-].map((advisory) => ({ advisory, path: 'node_modules/domutils', expires: '2027-02-03', reason: DOMUTILS_REASON }));
-
+const ACCEPTED = [];
 
 /** Returns advisory findings (advisory id + install path) from `npm audit --json` output. */
 function findings(report) {

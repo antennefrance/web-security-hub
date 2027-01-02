@@ -1,30 +1,30 @@
 // Official release assets. Update URL, byte length and SHA-256 together after verification.
 export const ZAP_RUNTIME = {
   "zap": {
-    "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.0/ZAP_2.17.0_Crossplatform.zip",
-    "sha256": "94c8f767b1c2e94f0db66b3ae56514d5e3f5a728ee1b6c798e0c8fe2d61fbff0",
-    "bytes": 286652857,
-    "name": "ZAP_2.17.0_Crossplatform.zip"
+    "url": "https://github.com/zaproxy/zaproxy/releases/download/v2.17.1/ZAP_2.17.1_Crossplatform.zip",
+    "sha256": "128968bed4afebc7bc4d6170d34d31927f69e2b52913b164450c8567eef7100e",
+    "bytes": 304366443,
+    "name": "ZAP_2.17.1_Crossplatform.zip"
   },
   "java": {
     "darwin-arm64": {
-      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jre_aarch64_mac_hotspot_17.0.20.1_1.tar.gz",
-      "sha256": "190480874ccceb358cbc840393207f77ac3e63a4c5f8129d0e23e9518b96ad05",
-      "bytes": 42722113,
-      "name": "OpenJDK17U-jre_aarch64_mac_hotspot_17.0.20.1_1.tar.gz"
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jre_aarch64_mac_hotspot_17.0.21.1_2.tar.gz",
+      "sha256": "398046289ca1acef2d3800d74c55a31f08b2fee32a17ee7c1c4e4ad7489f8311",
+      "bytes": 42828495,
+      "name": "OpenJDK17U-jre_aarch64_mac_hotspot_17.0.21.1_2.tar.gz"
     },
     "darwin-x64": {
-      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jre_x64_mac_hotspot_17.0.20.1_1.tar.gz",
-      "sha256": "333cb81123c36568586646c73c8fa2326dab8badc43f5ea388a90fff59c9df27",
-      "bytes": 37635516,
-      "name": "OpenJDK17U-jre_x64_mac_hotspot_17.0.20.1_1.tar.gz"
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jre_x64_mac_hotspot_17.0.21.1_2.tar.gz",
+      "sha256": "5b92ba9954ca63470e896cb50acd17c94dc95d03208803617d04dc53ea2c845b",
+      "bytes": 37728126,
+      "name": "OpenJDK17U-jre_x64_mac_hotspot_17.0.21.1_2.tar.gz"
     },
     "win32-x64": {
-      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jre_x64_windows_hotspot_17.0.20.1_1.zip",
-      "sha256": "bc21a93923103cdaac93ee337b0ae4365e739fde36df823dd456bc67c8a9d352",
-      "bytes": 43780109,
-      "name": "OpenJDK17U-jre_x64_windows_hotspot_17.0.20.1_1.zip"
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip",
+      "sha256": "739d8f2fd286dc2736d55cc8c9260980baefd275ad48cda242335bb0f08e0795",
+      "bytes": 43874958,
+      "name": "OpenJDK17U-jre_x64_windows_hotspot_17.0.21.1_2.zip"
     }
   }
 } as const;
-export const ZAP_RUNTIME_VERSION = "zap-2.17.0-temurin-17.0.20.1-1";
+export const ZAP_RUNTIME_VERSION = "zap-2.17.1-temurin-17.0.21.1-2";

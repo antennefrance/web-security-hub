@@ -46,7 +46,7 @@ Web Security Hub 3.0.0で利用できます。「ソース解析」の操作欄�
 
 ## 4. 必要に応じZAPを導入する
 
-ZAPタブから任意環境を導入します。公式ZAP/Temurin releaseから約330 MBをdownloadし、固定size/SHA-256を確認して展開します。ZAP 2.17.0とTemurin JRE 17.0.20.1+1はアプリ本体とは別の非公開アプリデータに置き、Java heapは512 MiBです。初回導入はインターネットが必要ですが、導入後のローカル検証はオフラインでも利用できます。取消時は途中の展開を除去します。「導入を確認」はreceipt/fileを再検査して修復へ進めます。配布元のlicense/noticeを保持します。
+ZAPタブから任意環境を導入します。公式ZAP/Temurin releaseから約350 MBをdownloadし、固定size/SHA-256を確認して展開します。ZAP 2.17.1とTemurin JRE 17.0.21.1+2はアプリ本体とは別の非公開アプリデータに置き、Java heapは512 MiBです。初回導入はインターネットが必要ですが、導入後のローカル検証はオフラインでも利用できます。取消時は途中の展開を除去します。「導入を確認」はreceipt/fileを再検査して修復へ進めます。配布元のlicense/noticeを保持します。
 
 ![ZAP導入](images/sast-zap-setup-ja.png)
 
@@ -74,4 +74,4 @@ npm run verifier:run -- --source-plan /absolute/private/plan.json
 
 source planには `sourceDir`、最新の `finding` metadata（ruleId/findingInstanceId/sourceDigest/relativePath/sourceSpan/routeMapping）、`origin`、`normalValues`、`candidateValues`、`expectedJson`、`expectedStatus`、`authorized: true`、`useZap` を指定します。GUIと同じstrict契約とscope確認を使い、campaign optionと混在できません。CLIはJSONとprivate保存先を表示し、取消はexit 130です。既存baseline/changed/fixed campaignも利用できます。
 
-任意engine：[ZAP](https://www.zaproxy.org/download/)（Apache-2.0）、[Temurin](https://adoptium.net/temurin/)（GPLv2 with Classpath Exception）。デスクトップ配布はソース用のAppium/WebdriverIO追加自動化依存を含めません。その追加依存chainにはextract-zipの既知advisoryが残ります。[セキュリティ情報](https://github.com/antennefrance/web-security-hub/blob/main/SECURITY.md)を参照してください。
+任意engine：[ZAP](https://www.zaproxy.org/download/)（Apache-2.0）、[Temurin](https://adoptium.net/temurin/)（GPLv2 with Classpath Exception）。デスクトップ配布はソース用のAppium/WebDriver追加自動化依存を含めません。[セキュリティ情報](https://github.com/antennefrance/web-security-hub/blob/main/SECURITY.md)を参照してください。

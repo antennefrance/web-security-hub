@@ -182,7 +182,7 @@ Source analysis / Sample / Authorized target / Input values / ZAP environment.
 | Input values | Normal-control values, candidate values | JSON objects |
 | | Expected JSON fields of the normal control, expected HTTP status | |
 | ZAP environment | Also run passive checks with the dedicated ZAP | Checkbox |
-| | [Install ZAP + Java (about 330 MB)] [Cancel installation] | An optional additional engine. A note says ordinary verification works without it |
+| | [Install ZAP + Java (about 350 MB)] [Cancel installation] | An optional additional engine. A note says ordinary verification works without it |
 
 ### 7.2 Results
 

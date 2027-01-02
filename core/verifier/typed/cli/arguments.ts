@@ -1,5 +1,6 @@
 import { defaultGeneticFixtureSettings } from '../domain/geneticFixtureConfig';
 import { defaultLlmSettings } from '../domain/llmConfig';
+import { MANAGED_MODEL } from '../domain/modelRuntimeConfig';
 import { validateGeneticFixtureOptions } from '../adapters/geneticFixtureOptions';
 import type { ComparisonOptions } from '../domain/geneticComparisonTypes';
 import { validateComparisonOptions } from '../adapters/geneticComparisonOptions';
@@ -23,7 +24,8 @@ npm run verifier:run -- [--mode baseline|changed|fixed] [--scenario all|boundary
                          専用の複合条件GAサンプルと独立再現（LLM不要）
   --genetic-compare       Compare fixed rules / GA / GA+model on pre-fixed seeds / 3方式を固定seedで比較
   --method rules|ga       Search method for --genetic-fixture (default ga) / 探索方式
-  --llm mock|local|remote       Optional candidate supplier (default off) / 任意のLLM候補供給
+  --llm mock|managed|local|remote  Optional candidate supplier (default off) / 任意のLLM候補供給
+                          managed: the model installed in the app's Search (GA) tab / アプリで導入したモデル
   --llm-endpoint URL      Numeric loopback origin for --llm local / loopback限定
   --llm-send-permission   Required with --llm remote (https; needs --llm-api-key-env NAME and --llm-max-cost)
                          remote送信の明示許可。キーは環境変数名で指定
@@ -55,7 +57,7 @@ export function parseCommand(argv: readonly string[]): Command {
     mode: { type: 'string' }, scenario: { type: 'string' }, 'random-seed': { type: 'string' }, 'max-candidates': { type: 'string' }, 'max-trials': { type: 'string' }, 'ttl-ms': { type: 'string' } } });
   if (values.help) return { kind: 'help' };
   const keys = Object.keys(values);
-  const llmFrom = () => ({ ...defaultLlmSettings(), mode: values.llm ?? 'disabled', endpoint: values['llm-endpoint'] ?? null, model: values['llm-model'] ?? '',
+  const llmFrom = () => ({ ...defaultLlmSettings(), mode: values.llm ?? 'disabled', endpoint: values['llm-endpoint'] ?? null, model: values['llm-model'] ?? (values.llm === 'managed' ? MANAGED_MODEL.id : ''),
       sendPermission: values['llm-send-permission'] === true, apiKeyEnv: values['llm-api-key-env'] ?? null, maxCost: decimal(values['llm-max-cost']),
       pricing: { inputPerMillion: decimal(values['llm-input-price']), outputPerMillion: decimal(values['llm-output-price']) } });
   if (values['genetic-compare']) {

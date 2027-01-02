@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.0.0
+
+- New **Model managed by this app** option in Search (GA): install a small language model with one button and use it for model candidates, with nothing else to set up. The app downloads pinned official releases of llama.cpp and Qwen2.5 1.5B Instruct (about 1.1 GB) only when you ask, verifies them with SHA-256 before every start, runs the model offline on this computer only while a search needs it, and can remove it again. Available on Apple silicon Macs, Windows x64 and, in the source edition, Linux x64. Search still works without a model, which remains the default.
+- `npm run verifier:run` accepts `--llm managed` to use the installed model.
+
 ## 6.6.0
 
 - Security updates: the desktop apps and the source launcher now use Node.js 24.24.0, which includes two Node.js security releases published since the version bundled in 6.5.0. The optional ZAP environment installs ZAP 2.17.1 and Temurin Java 17.0.21.1; install it again from the ZAP tab after updating.

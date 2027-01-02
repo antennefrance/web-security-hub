@@ -1,5 +1,5 @@
 {
-  "appVersion": "6.6.0",
+  "appVersion": "7.0.0",
   "viewport": {
     "width": 1440,
     "height": 1000
@@ -404,6 +404,24 @@
       "lang": "en",
       "step": "vex",
       "file": "docs/training/images/vex-en.png",
+      "viewport": {
+        "width": 1280,
+        "height": 768
+      }
+    },
+    {
+      "lang": "ja",
+      "step": "genetic-model",
+      "file": "docs/training/images/genetic-model-ja.png",
+      "viewport": {
+        "width": 1280,
+        "height": 768
+      }
+    },
+    {
+      "lang": "en",
+      "step": "genetic-model",
+      "file": "docs/training/images/genetic-model-en.png",
       "viewport": {
         "width": 1280,
         "height": 768

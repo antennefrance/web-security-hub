@@ -4,6 +4,7 @@ import { createVerificationJobs } from '../application/verificationJobs';
 import { HTTP_STATUS, LIMITS } from '../domain/config';
 import { defaultGeneticFixtureSettings } from '../domain/geneticFixtureConfig';
 import { defaultLlmSettings } from '../domain/llmConfig';
+import { MANAGED_MODEL } from '../domain/modelRuntimeConfig';
 import { createGeneticFixtureService } from './geneticFixtureService';
 import { validateGeneticFixtureOptions } from './geneticFixtureOptions';
 import { validateComparisonOptions } from './geneticComparisonOptions';
@@ -13,9 +14,9 @@ import type { GeneticCampaignProgress, GeneticFixtureOptions } from '../domain/g
 import type { ComparisonOptions } from '../domain/geneticComparisonTypes';
 
 type Request = { readonly kind: 'run'; readonly options: GeneticFixtureOptions } | { readonly kind: 'compare'; readonly options: ComparisonOptions };
-export type GeneticProgress = { readonly phase: 'compare'; readonly done: number; readonly planned: number } | GeneticCampaignProgress;
-/** The GUI may choose only disabled, mock or loopback-local models; remote sending stays an explicit CLI decision. */
-const GUI_LLM_MODES = ['disabled', 'mock', 'local'] as const;
+export type GeneticProgress = { readonly phase: 'compare'; readonly done: number; readonly planned: number } | { readonly phase: 'model' } | GeneticCampaignProgress;
+/** The GUI may choose only disabled, mock, managed or loopback-local models; remote sending stays an explicit CLI decision. */
+const GUI_LLM_MODES = ['disabled', 'mock', 'managed', 'local'] as const;
 const KEYS = ['kind', 'mode', 'method', 'randomSeed', 'maxTrials', 'llm'];
 const LLM_KEYS = ['mode', 'endpoint', 'model', 'candidateRatio'];
 function record(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Expected object'); return value as Record<string, unknown>; }
@@ -24,7 +25,7 @@ export function parseGeneticRequest(input: unknown): Request {
   const llm = record(body.llm);
   if (Object.keys(body).some(key => !KEYS.includes(key)) || Object.keys(llm).some(key => !LLM_KEYS.includes(key)) ||
       !GUI_LLM_MODES.some(mode => mode === llm.mode)) throw Error('Invalid genetic request');
-  const model = { ...defaultLlmSettings(), mode: llm.mode, endpoint: llm.endpoint ?? null, model: llm.model ?? '', candidateRatio: llm.candidateRatio ?? defaultLlmSettings().candidateRatio };
+  const model = { ...defaultLlmSettings(), mode: llm.mode, endpoint: llm.endpoint ?? null, model: llm.mode === 'managed' ? MANAGED_MODEL.id : llm.model ?? '', candidateRatio: llm.candidateRatio ?? defaultLlmSettings().candidateRatio };
   const defaults = defaultGeneticFixtureSettings();
   const settings = { ...defaults, randomSeed: body.randomSeed ?? defaults.randomSeed, maxTrials: body.maxTrials ?? defaults.maxTrials };
   if (body.kind === 'run') return { kind: 'run', options: validateGeneticFixtureOptions({ mode: body.mode, method: body.method ?? 'ga', settings, llm: model }) };
@@ -33,11 +34,17 @@ export function parseGeneticRequest(input: unknown): Request {
 }
 export function createGeneticRoute({ dataRoot, applicationVersion }: { dataRoot: string; applicationVersion: string }) {
   const service = createGeneticFixtureService({ applicationVersion, dataRoot });
+  let managedRuns = 0;
+  const perform = async (request: Request, signal: AbortSignal, onProgress: (progress: GeneticProgress) => void): Promise<{ report: GeneticJobReport; saved: unknown }> => {
+    const onModel = () => { onProgress({ phase: 'model' }); };
+    if (request.kind === 'run') { const { report, saved } = await service.run(request.options, { signal, onModel, progress: progress => { onProgress(progress); } }); return { report: runView(report), saved }; }
+    const { report, saved } = await service.compare(request.options, { signal, onModel, progress: (done, planned) => { onProgress({ phase: 'compare', done, planned }); } });
+    return { report: compareView(report), saved };
+  };
   const jobs = createVerificationJobs<Request, GeneticJobReport, GeneticProgress>({
     async run(request, { signal, onProgress }) {
-      if (request.kind === 'run') { const { report, saved } = await service.run(request.options, { signal, progress: progress => { onProgress(progress); } }); return { report: runView(report), saved }; }
-      const { report, saved } = await service.compare(request.options, { signal, progress: (done, planned) => { onProgress({ phase: 'compare', done, planned }); } });
-      return { report: compareView(report), saved };
+      const usesModel = request.options.llm.mode === 'managed'; if (usesModel) managedRuns++;
+      try { return await perform(request, signal, onProgress); } finally { if (usesModel) managedRuns--; }
     },
   }, randomUUID);
   const router = express.Router();
@@ -51,5 +58,5 @@ export function createGeneticRoute({ dataRoot, applicationVersion }: { dataRoot:
   });
   router.get('/jobs/:jobId', (req, res) => { try { res.json(jobs.get(jobId(req), owner(res))); } catch { res.sendStatus(HTTP_STATUS.notFound); } });
   router.post('/jobs/:jobId/cancel', (req, res) => { try { jobs.cancel(jobId(req), owner(res)); res.json({ accepted: true }); } catch { res.sendStatus(HTTP_STATUS.notFound); } });
-  return { router, close: () => jobs.close() };
+  return { router, usesManagedModel: () => managedRuns > 0, close: () => jobs.close() };
 }

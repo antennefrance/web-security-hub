@@ -5,3 +5,6 @@ Optional managed engines (downloaded separately, not included in installers):
 OWASP ZAP 2.17.1 — Apache License 2.0; https://www.zaproxy.org/
 Eclipse Temurin JRE 17 — GPLv2 with Classpath Exception;
 https://adoptium.net/temurin/ . Vendor license/notice files remain in each download.
+llama.cpp — MIT License; https://github.com/ggml-org/llama.cpp
+Qwen2.5-1.5B-Instruct (GGUF) — Apache License 2.0;
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF

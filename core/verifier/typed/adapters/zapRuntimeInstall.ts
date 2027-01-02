@@ -1,23 +1,21 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { assertNotLinked } from './linkGuard';
-import { constants, createReadStream } from 'node:fs';
+import { constants } from 'node:fs';
 import { chmod, lstat, mkdtemp, open, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { privateDirectory } from './privateDirectory';
+import { digest, download, extract } from './runtimeArtifacts';
+import type { PinnedArtifact } from '../domain/modelRuntimeConfig';
 import { ZAP } from '../domain/zap';
 import { ZAP_RUNTIME, ZAP_RUNTIME_VERSION } from '../domain/zapRuntimeConfig';
 
 const execute = promisify(execFile);
-interface Artifact { readonly url: string; readonly name: string; readonly sha256: string; readonly bytes: number }
 export interface ZapInstallation { readonly java: string; readonly jar: string; readonly home: string }
 interface Receipt { readonly version: string; readonly platform: string; readonly arch: string; readonly java: string; readonly jar: string; readonly javaHash: string; readonly jarHash: string }
 export function zapRuntimeRoot(dataRoot: string): string { return join(dataRoot, '.runtime', ZAP_RUNTIME_VERSION); }
-async function digest(file: string): Promise<string> {
-  const hash = createHash('sha256'); for await (const bytes of createReadStream(file)) hash.update(bytes); return hash.digest('hex');
-}
-function javaAsset(): Artifact {
+function javaAsset(): PinnedArtifact {
   const key = `${process.platform}-${process.arch}`;
   if (!Object.hasOwn(ZAP_RUNTIME.java, key)) throw Error('Unsupported ZAP runtime platform');
   return ZAP_RUNTIME.java[key as keyof typeof ZAP_RUNTIME.java];
@@ -48,25 +46,6 @@ export async function readZapInstallation(dataRoot: string): Promise<ZapInstalla
     return { home, java: join(home, receipt.java), jar: join(home, receipt.jar) };
   } catch { return null; }
 }
-async function download(asset: Artifact, file: string, signal: AbortSignal): Promise<void> {
-  const response = await fetch(asset.url, { signal });
-  if (!response.ok || !response.body || asset.bytes > ZAP.maximumArchiveBytes) throw Error('Runtime download failed');
-  const reader = response.body.getReader(); const handle = await open(file, 'wx', ZAP.fileMode); const hash = createHash('sha256'); let total = 0;
-  try {
-    for (;;) { const part = await reader.read(); if (part.done) break; signal.throwIfAborted();
-      total += part.value.byteLength; if (total > asset.bytes) throw Error('Runtime download exceeds size');
-      hash.update(part.value); await handle.writeFile(part.value); }
-    if (total !== asset.bytes || hash.digest('hex') !== asset.sha256) throw Error('Runtime checksum mismatch');
-  } finally { await reader.cancel().catch(() => {}); await handle.close(); }
-}
-/** Windows ships bsdtar, which reads zip archives and exits non-zero on any extraction error. */
-const WINDOWS_TAR = ['System32', 'tar.exe'] as const;
-function windowsTar(): string { return join(process.env.SystemRoot ?? 'C:\\Windows', ...WINDOWS_TAR); }
-async function extract(archive: string, destination: string, signal: AbortSignal): Promise<void> {
-  if (archive.endsWith('.tar.gz')) await execute('tar', ['-xzf', archive, '-C', destination], { signal, timeout: ZAP.downloadMs });
-  else if (process.platform === 'win32') await execute(windowsTar(), ['-xf', archive, '-C', destination], { signal, timeout: ZAP.downloadMs, windowsHide: true });
-  else await execute('unzip', ['-q', archive, '-d', destination], { signal, timeout: ZAP.downloadMs });
-}
 async function locateJava(root: string): Promise<string> {
   const folders = await readdir(root, { withFileTypes: true });
   for (const folder of folders) if (folder.isDirectory() && folder.name.startsWith('jdk-')) {
@@ -87,8 +66,9 @@ async function install(dataRoot: string, parentSignal: AbortSignal): Promise<Zap
   const stage = await mkdtemp(join(parent, '.zap-install-')); await chmod(stage, ZAP.directoryMode);
   try {
     const zapFile = join(stage, ZAP_RUNTIME.zap.name); const javaFile = join(stage, asset.name);
-    await download(ZAP_RUNTIME.zap, zapFile, signal); await download(asset, javaFile, signal);
-    await extract(zapFile, stage, signal); await extract(javaFile, stage, signal);
+    const options = { maximumBytes: ZAP.maximumArchiveBytes, fileMode: ZAP.fileMode };
+    await download(ZAP_RUNTIME.zap, zapFile, signal, options); await download(asset, javaFile, signal, options);
+    await extract(zapFile, stage, signal, ZAP.downloadMs); await extract(javaFile, stage, signal, ZAP.downloadMs);
     const java = await locateJava(stage); const jar = join(stage, `ZAP_${ZAP.version}`, `zap-${ZAP.version}.jar`);
     await execute(java, ['-version'], { signal, timeout: ZAP.apiTimeoutMs, windowsHide: true });
     const receipt: Receipt = { version: ZAP_RUNTIME_VERSION, platform: process.platform, arch: process.arch, java: relative(stage, java), jar: relative(stage, jar), javaHash: await digest(java), jarHash: await digest(jar) };

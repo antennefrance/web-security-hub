@@ -231,6 +231,7 @@ Verification APIs are protected by a session issued at start-up and accept only 
 | GET | `/api/verifier/jobs/:jobId/report.html` | View the report |
 | POST | `/api/verifier/sast-sample` and related | Source verification (built-in sample, authorized target) |
 | POST / GET | `/api/verifier/zap-runtime/*` | Install, query and cancel the ZAP environment |
+| GET / POST | `/api/verifier/model-runtime`, `/install`, `/cancel`, `/remove` | Query, install, cancel and remove the managed model |
 | GET / POST | `/api/verifier/genetic/{defaults,jobs}`, `/jobs/:jobId`, `/jobs/:jobId/cancel` | Start, query and cancel genetic search and comparison |
 | GET / POST | `/api/verifier/vex/{evidence,suggest,drafts}` and related | OpenVEX evidence list, suggestion, draft operations, approval, revision and export |
 

@@ -2,6 +2,8 @@ import { GENETIC_API, geneticProgress, geneticText, stopLabel, type GeneticLabel
 import { ensureSession, object, request } from '../verifier/client.js';
 import { field, get } from '../verifier/view.js';
 import { renderGenetic } from './view.js';
+import { managedModelReady, refreshModel, renderModel } from './modelControls.js';
+import { modelText } from './modelLabels.js';
 
 const panel = get('panel-genetic');
 let activeId: string | null = null; let busy = false; let timer: ReturnType<typeof setTimeout> | undefined; let lastReport: unknown = null; let ready = false;
@@ -15,7 +17,7 @@ function controls(running: boolean) {
 function syncVisibility() {
   const compare = field('geneticKind').value === 'compare'; const local = field('geneticLlm').value === 'local';
   for (const id of ['geneticModeField', 'geneticMethodField', 'geneticSeedField']) get(id).hidden = compare;
-  get('geneticLocalFields').hidden = !local; get('geneticRatioField').hidden = field('geneticLlm').value === 'disabled' || field('geneticMethod').value === 'rules' && !compare;
+  get('geneticLocalFields').hidden = !local; get('geneticManagedFields').hidden = field('geneticLlm').value !== 'managed'; get('geneticRatioField').hidden = field('geneticLlm').value === 'disabled' || field('geneticMethod').value === 'rules' && !compare;
   const rules = field('geneticMethod').value === 'rules' && !compare;
   field('geneticLlm').toggleAttribute('disabled', rules); if (rules) field('geneticLlm').value = 'disabled';
 }
@@ -25,7 +27,7 @@ function finished(view: Record<string, unknown>) {
     const cancelled = report.kind === 'compare' ? report.completed === false : report.state === 'cancelled';
     status(cancelled ? geneticText('cancelled') : report.kind === 'compare' ? geneticText('saved') : stopLabel(report.state));
     get('geneticSaved').textContent = geneticText('saved');
-  } else status(geneticText('failed'));
+  } else status(view.progress && object(view.progress).phase === 'model' ? modelText('startFailed') : geneticText('failed'));
   controls(false);
 }
 async function poll() {
@@ -34,7 +36,7 @@ async function poll() {
     const view = await request(jobUrl(activeId));
     if (view.state !== 'running') { finished(view); return; }
     const progress = view.progress ? object(view.progress) : null;
-    status(progress ? geneticProgress(progress) : geneticText('running'));
+    status(progress?.phase === 'model' ? modelText('starting') : progress ? geneticProgress(progress) : geneticText('running'));
     timer = setTimeout(() => { void poll(); }, GENETIC_API.intervalMs);
   } catch { controls(false); status(geneticText('failed')); }
 }
@@ -49,6 +51,7 @@ get('geneticRun').addEventListener('click', async () => {
   for (const id of ['geneticSeed', 'geneticTrials', 'geneticRatio', 'geneticEndpoint', 'geneticModel']) {
     const element = field(id); if (!element.closest('[hidden]') && !element.checkValidity()) { element.reportValidity(); return; }
   }
+  if (field('geneticLlm').value === 'managed' && !managedModelReady()) { status(modelText('needed')); return; }
   lastReport = null; get('geneticRows').replaceChildren(); get('geneticHead').replaceChildren(); get('geneticEvidence').textContent = ''; get('geneticSummary').textContent = geneticText('running'); get('geneticSaved').textContent = '';
   document.querySelector<HTMLButtonElement>('[data-vpage=geneticResultPage]')?.click();
   controls(true); status(geneticText('running'));
@@ -76,10 +79,12 @@ for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-vpage]')) 
 }
 function language() {
   panel.querySelectorAll<HTMLElement>('[data-glabel]').forEach(element => { const key = element.dataset.glabel; if (key) element.textContent = geneticText(key as GeneticLabel); });
+  renderModel();
   get('geneticNav').textContent = geneticText('nav');
   if (lastReport) { renderGenetic(lastReport); } else if (!busy) { status(geneticText('idle')); get('geneticSummary').textContent = geneticText('empty'); }
 }
 new MutationObserver(language).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); language(); controls(false); syncVisibility();
+void refreshModel();
 void ensureSession().then(() => request(GENETIC_API.defaults)).then(defaults => {
   field('geneticSeed').value = String(defaults.randomSeed); field('geneticTrials').value = String(defaults.maxTrials); field('geneticRatio').value = String(Math.round(Number(defaults.candidateRatio) * 100));
   ready = true; controls(false);

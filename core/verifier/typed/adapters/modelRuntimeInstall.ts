@@ -1,10 +1,12 @@
 import { execFile } from 'node:child_process';
-import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, readlink, rename, rm, statfs, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { chmod, lstat, mkdir, mkdtemp, open, readdir, readlink, rename, rm, statfs, writeFile } from 'node:fs/promises';
 import { totalmem } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { promisify } from 'node:util';
 import { MANAGED_MODEL, MODEL_RUNTIME, type PinnedArtifact } from '../domain/modelRuntimeConfig';
 import { ModelRuntimeError, assertEnoughSpace, assertUsableMachine, runtimeAsset, type Machine } from '../domain/modelRuntimePolicy';
+import { assertNotLinked } from './linkGuard';
 import { privateDirectory } from './privateDirectory';
 import { ChecksumError, digest, download, extract } from './runtimeArtifacts';
 
@@ -40,11 +42,17 @@ async function manifest(root: string, signal?: AbortSignal): Promise<Record<stri
   }
   await visit(root); return files;
 }
+/** Checks and reads through one handle, so the file cannot be exchanged in between. */
+async function readReceiptFile(file: string): Promise<unknown> {
+  const handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    await assertNotLinked(file, 'Unsafe model receipt'); const info = await handle.stat();
+    return info.isFile() && info.size <= MODEL_RUNTIME.receiptBytes ? JSON.parse(await handle.readFile('utf8')) as unknown : null;
+  } finally { await handle.close(); }
+}
 async function readReceipt(home: string, machine: Machine): Promise<Receipt | null> {
   for (const directory of [home, join(home, RUNTIME_FOLDER)]) if (!(await lstat(directory)).isDirectory()) return null;
-  const file = join(home, RECEIPT); const info = await lstat(file);
-  if (!info.isFile() || info.size > MODEL_RUNTIME.receiptBytes) return null;
-  const raw: unknown = JSON.parse(await readFile(file, 'utf8'));
+  const raw = await readReceiptFile(join(home, RECEIPT));
   if (!raw || typeof raw !== 'object' || !('version' in raw) || !('platform' in raw) || !('arch' in raw) || !('files' in raw) ||
       raw.version !== MODEL_RUNTIME.installationVersion || raw.platform !== machine.platform || raw.arch !== machine.arch || !raw.files || typeof raw.files !== 'object') return null;
   const files: Record<string, string> = {};

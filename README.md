@@ -31,10 +31,10 @@ Web Security Hub is a locally run web-security assessment and form-regression te
 
 | Platform | Installer | Status |
 |---|---|---|
-| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
-| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | Unsigned |
+| macOS / Apple Silicon | [Download DMG](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_macos_arm64.dmg) | Developer ID signed and Apple notarized |
+| Windows / x64 | [Download setup](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_windows_x64_setup.exe) | Unsigned |
 
-[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0). Use the source edition on Intel Macs or Linux.
+[Release files and SHA-256 checksums](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.6.0). Use the source edition on Intel Macs or Linux.
 
 ## Desktop and double-click startup
 
@@ -77,7 +77,7 @@ Open `http://localhost:4173`.
 - **Exploratory crawler** — `core/crawler/explorer.js` follows same-origin links and clicks non-form, non-destructive-looking controls (buttons, tabs, dropdown togglers) one at a time in an isolated throwaway tab so nothing compounds across clicks, screenshotting the resulting state to build a map of reachable screens. Anything inside a `<form>`, or whose label matches a destructive-keyword list (submit/delete/logout/purchase/... in Japanese and English), is reported as skipped rather than clicked — this is coverage exploration, not a replacement for the dedicated form-testing/security-scanning pipeline, and it does not submit forms. Run via `GET /api/sites/:id/explore/run` (SSE); results at `/api/sites/:id/explore-sessions/:sessionId/explore-report.html`.
 - **Self-healing locators** — `core/scenario/locatorStrategy.js` saves a structural "heal hint" (tag, id, data-testid, name, role, aria-label, placeholder, text, classes — no field values) alongside every recorded click/fill/check/select step. At execution time (`core/scenario/stepExecutor.js`), if a step's primary selector doesn't resolve within a few seconds, it tries selectors derived from the heal hint, then a similarity scan of same-tag elements on the live page, scored by how many of those attributes still match. Healing is never silent: every healed step logs `🩹 セレクタ自動修復 <old> -> <new>` and is collected into a `healEvents` array so a run's results (and, eventually, its report) show exactly which selectors no longer match, rather than the test silently drifting from what was recorded.
 - **AI assertions (opt-in)** — An `aiAssert` scenario step checks a natural-language assertion against a text-only page snapshot (visible text and interactive elements’ accessible names/roles). It uses the optional external AI CLI adapter in `core/ai/assertionAdapter.js`; this may transmit page text to the configured AI service. Disabled by default: enable it per site with `ai.assertionsEnabled: true` in `site.config.json`. Other step types remain deterministic. A failed assertion fails the step with its stated reason; results are logged and collected in `aiAssertions`.
-- **Mobile (iOS/Android) via Appium** — `site.config.json`'s `platform: "ios"|"android"` plus a `mobile` block (`deviceName`, `platformVersion`, `app` or `bundleId`) switches a site from the Playwright pipeline to `core/mobile/*`: `appiumServer.js` starts a local Appium server (this project's own `node_modules/.bin/appium` — no separate global install), `mobileSession.js` opens a WebdriverIO session against it (XCUITest for iOS, UiAutomator2 for Android — you still need Xcode or the Android SDK + a running simulator/emulator/device on the host), and `mobileStepExecutor.js` runs a smaller, WebdriverIO-native step language (`tap`, `fill`, `wait`, `waitForSelector`, `swipe`, `screenshot`, `loop`) defined under `mobileScenario.steps`. Run via `GET /api/sites/:id/mobile/run` (SSE).
+- **Mobile (iOS/Android) via Appium** — `site.config.json`'s `platform: "ios"|"android"` plus a `mobile` block (`deviceName`, `platformVersion`, `app` or `bundleId`) switches a site from the Playwright pipeline to `core/mobile/*`: `appiumServer.js` starts a local Appium server (this project's own `node_modules/.bin/appium` — no separate global install), `mobileSession.js` opens a WebDriver session against it (XCUITest for iOS, UiAutomator2 for Android — you still need Xcode or the Android SDK + a running simulator/emulator/device on the host), and `mobileStepExecutor.js` runs a smaller native-app step language (`tap`, `fill`, `wait`, `waitForSelector`, `swipe`, `screenshot`, `loop`) defined under `mobileScenario.steps`. Run via `GET /api/sites/:id/mobile/run` (SSE).
 
 Every finding includes severity, an OWASP category, evidence, and remediation guidance. Automated findings support human review; they do not prove a vulnerability or guarantee security.
 
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.5.0
+      - uses: antennefrance/web-security-hub@v6.6.0
         with:
           path: .          # folder to scan
           fail-on: high    # critical, high, medium, low, info or none
@@ -146,6 +146,52 @@ npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:
 | `--fail-on-new-only` | With `--baseline`, fail only on new findings |
 
 Exit codes: 0 no findings at or above `--fail-on`, 1 such findings exist, 2 error. Findings are leads for review; a run with no findings does not prove the site is safe.
+
+## iOS app inspection (IPA)
+
+Check an iOS build before you distribute it. The command reads the `.ipa` file on your computer; nothing is uploaded, and the app's source code is not needed.
+
+```bash
+npm run ipa-scan -- MyApp.ipa --markdown ipa.md --sarif ipa.sarif --fail-on high
+```
+
+It reports, with an OWASP MASVS group and a concrete fix for each finding:
+
+- App Transport Security exceptions (`NSAllowsArbitraryLoads`, plain-HTTP or TLS 1.0/1.1 exception domains)
+- Debuggable builds (`get-task-allow`) and the development push environment
+- Binary hardening (PIE, executable stack, stack protection)
+- Credentials embedded in the app or its frameworks (private keys, AWS, Stripe, Slack, GitHub and unrestricted Google API keys; values are masked in reports)
+- Plain-HTTP URLs, staging or private-network endpoints, custom URL schemes and shared Documents folders
+- Bundled key material, `.env` files, Git data, source files and databases
+
+| Option | Purpose |
+|---|---|
+| `--json`, `--markdown`, `--html`, `--sarif` | Write reports |
+| `--fail-on` | Exit with 1 when findings at or above this severity exist (`critical`, `high` (default), `medium`, `low`, `info`, `none`) |
+
+Use an Ad Hoc or Development build. App Store binaries are encrypted, so text inside them cannot be checked; the report says so. An `.app` from an Xcode archive is signed for development and therefore reports `get-task-allow`; export it for distribution first. ZIP64 archives (larger than 4 GB) are not supported. The command checks what is inside the app, not how its servers respond; use the dynamic scan for the API.
+
+In the desktop app, open **iOS App (IPA)**, enter the absolute path of the `.ipa` file and select **Inspect IPA**. The findings appear in the interface language, and the HTML, Markdown, JSON and SARIF reports are saved for download.
+
+## iOS app dynamic scan (Simulator and ZAP)
+
+Run your app on a booted iOS Simulator while ZAP records and passively scans the traffic between the app and its servers. Use the simulator build (`.app`) your developers provide, or an app already installed on the simulator. Scan only systems you are authorized to test.
+
+```bash
+docker compose -f docker-compose.zap.yml up -d
+npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.json \
+  --host api.example.com --system-proxy --json mobile.json --markdown mobile.md
+```
+
+- The command trusts ZAP's root certificate in the simulator, starts a new ZAP session, launches the app with Appium (XCUITest), runs the scenario steps (`tap`, `fill`, `wait`, `waitForSelector`, `swipe`, `screenshot`, `loop`; selectors use WebdriverIO notation for native apps, for example `~loginButton`, and must match exactly one element), waits for ZAP's passive scan and writes the report.
+- The simulator uses the Mac's network settings. `--system-proxy` points the Mac's HTTP and HTTPS proxy at ZAP for the run and restores the previous setting afterwards, also when the run fails or you press Ctrl+C. Other apps on the Mac also go through ZAP during the run. If macOS refuses the change, `sudo` asks for your password; if restoring fails, the command prints what to run. Without `--system-proxy`, set the proxy yourself.
+- `--host` limits findings to your own servers (subdomains included). A host given with `--host` that ZAP did not see is reported: either certificate pinning rejected ZAP's certificate, or the scenario did not reach that request. The command does not bypass pinning; scan such APIs with a test build without pinning, or with `npm run dynamic-scan`.
+- `--active --confirm-authorized` then runs ZAP's active scan rules against the in-scope sites the app contacted. It needs `--host`, because the simulator also carries other services' traffic, and it sends attack requests: use a staging environment.
+- `--baseline` and `--fail-on-new-only` compare with an earlier `--json` report, as in the dynamic scan.
+
+Requirements: macOS with Xcode and a booted simulator, Docker for ZAP. `--network-service` chooses the network service when the default route cannot be matched to one.
+
+For CI, [docs/examples/ios-app-scan.yml](docs/examples/ios-app-scan.yml) is a GitHub Actions workflow with both checks: the IPA inspection on any runner with SARIF upload, and the simulator scan on a macOS runner. GitHub's macOS runners have no Docker, so the example installs ZAP with Homebrew; the runner lets `--system-proxy` change the network settings without a password.
 
 ## Verification workspaces
 

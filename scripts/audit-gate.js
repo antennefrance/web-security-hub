@@ -1,7 +1,7 @@
 'use strict';
 // Dependency audit gate. Production dependencies must be clean; the full tree
-// (including development tools) fails on any advisory except the narrowly
-// scoped, expiring exceptions below. Anything new, at any severity, fails.
+// (including development tools) fails on any advisory except narrowly scoped,
+// expiring exceptions listed below. Anything new, at any severity, fails.
 const { spawnSync } = require('child_process');
 
 /**
@@ -9,9 +9,8 @@ const { spawnSync } = require('child_process');
  * stops being accepted on `expires`, so it cannot be forgotten.
  */
 // Add entries as { advisory, path, expires: 'YYYY-MM-DD', reason } only when an
-// advisory cannot be removed by an update or override. None are needed today.
+// advisory cannot be removed by an update or override.
 const ACCEPTED = [];
-
 
 /** Returns advisory findings (advisory id + install path) from `npm audit --json` output. */
 function findings(report) {
@@ -38,8 +37,17 @@ function evaluate(report, accepted, today) {
   return { rejected, used };
 }
 
-function main() {
-  const run = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' });
+/** `--omit=dev` audits production dependencies only, as `npm audit --omit=dev` does. */
+function auditArguments(argv) {
+  const unknown = argv.filter((argument) => argument !== '--omit=dev');
+  if (unknown.length) throw new Error(`Unknown option: ${unknown.join(' ')}`);
+  return argv.includes('--omit=dev') ? ['audit', '--omit=dev', '--json'] : ['audit', '--json'];
+}
+
+function main(argv = process.argv.slice(2)) {
+  let args;
+  try { args = auditArguments(argv); } catch (error) { console.error(error.message); return 2; }
+  const run = spawnSync('npm', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, shell: process.platform === 'win32' });
   let report;
   try { report = JSON.parse(run.stdout); } catch { console.error('Could not read the audit report.'); return 2; }
   if (report.error) { console.error(`Audit failed: ${report.error.summary || report.error.code}`); return 2; }
@@ -50,4 +58,4 @@ function main() {
 }
 
 if (require.main === module) process.exit(main());
-module.exports = { findings, evaluate, ACCEPTED };
+module.exports = { findings, evaluate, auditArguments, ACCEPTED };

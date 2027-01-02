@@ -3,8 +3,8 @@ import { get } from './sourceBindingView.js';
 
 const RUNTIME = Object.freeze({ state: '/api/verifier/zap-runtime', install: '/api/verifier/zap-runtime/install', timeoutMs: 600_000 });
 const labels = {
-  ja: { enabled: '専用ZAPでパッシブ検査も実行', install: 'ZAP＋Javaを導入（約330 MB）', check: '導入状態を再確認', cancel: '導入を取消', installing: '公式の固定版をダウンロード・SHA-256検証中…', ready: 'ZAP 2.17.0を利用できます。', missing: '任意の追加エンジンです。未導入でも通常の検証を実行できます。', failed: '導入または確認が完了しませんでした。再試行できます。' },
-  en: { enabled: 'Include passive checks with dedicated ZAP', install: 'Install ZAP + Java (~330 MB)', check: 'Check installation', cancel: 'Cancel install', installing: 'Downloading pinned official releases and verifying SHA-256…', ready: 'ZAP 2.17.0 is ready.', missing: 'Optional engine. Normal verification works without installation.', failed: 'Install or check did not finish. You can retry.' }
+  ja: { enabled: '専用ZAPでパッシブ検査も実行', install: 'ZAP＋Javaを導入（約350 MB）', check: '導入状態を再確認', cancel: '導入を取消', installing: '公式の固定版をダウンロード・SHA-256検証中…', ready: 'ZAP 2.17.1を利用できます。', missing: '任意の追加エンジンです。未導入でも通常の検証を実行できます。', failed: '導入または確認が完了しませんでした。再試行できます。' },
+  en: { enabled: 'Include passive checks with dedicated ZAP', install: 'Install ZAP + Java (~350 MB)', check: 'Check installation', cancel: 'Cancel install', installing: 'Downloading pinned official releases and verifying SHA-256…', ready: 'ZAP 2.17.1 is ready.', missing: 'Optional engine. Normal verification works without installation.', failed: 'Install or check did not finish. You can retry.' }
 };
 const text = () => labels[document.documentElement.lang === 'ja' ? 'ja' : 'en'];
 let controller: AbortController | undefined; let state: 'installing' | 'ready' | 'missing' | 'failed' = 'missing';

@@ -31,10 +31,10 @@ OWASP のリスク分類を基準にした、ローカル実行の Web セキュ
 
 | OS | インストーラー | 状態 |
 |---|---|---|
-| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
-| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.5.0/Web-Security-Hub_6.5.0_windows_x64_setup.exe) | 未署名 |
+| macOS / Apple Silicon | [DMG をダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_macos_arm64.dmg) | Developer ID 署名・Apple 公証済み |
+| Windows / x64 | [セットアップをダウンロード](https://github.com/antennefrance/web-security-hub/releases/download/desktop-v6.6.0/Web-Security-Hub_6.6.0_windows_x64_setup.exe) | 未署名 |
 
-[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.5.0)。macOS Intel / Linux はソース版をご利用ください。
+[配布ファイルと SHA-256](https://github.com/antennefrance/web-security-hub/releases/tag/desktop-v6.6.0)。macOS Intel / Linux はソース版をご利用ください。
 
 ## デスクトップ版・ダブルクリック起動
 
@@ -77,7 +77,7 @@ npm start
 - **探索的クロール** — `core/crawler/explorer.js` が同一オリジンのリンクを辿りつつ、フォーム外にある「破壊的操作らしくない」コントロール（ボタン・タブ・ドロップダウン等）を1つずつ独立した使い捨てタブでクリックし、状態が積み重ならないようにしながらスクリーンショットで画面遷移を地図化します。`<form>`内の要素、および送信/削除/ログアウト/購入等の日英キーワードにラベルが一致する要素はクリックせず「スキップ」として報告します（フォーム送信は一切行いません）。既存のフォームテスト・セキュリティ診断パイプラインの代替ではなく、網羅的な画面探索の補助です。実行: `GET /api/sites/:id/explore/run`（SSE）。結果: `/api/sites/:id/explore-sessions/:sessionId/explore-report.html`。
 - **セルフヒーリング（ロケータ自動修復）** — `core/scenario/locatorStrategy.js` が、記録された各click/fill/check/selectステップに構造的な「修復ヒント」（tag・id・data-testid・name・role・aria-label・placeholder・text・class。値そのものは含まない）を保存します。実行時（`core/scenario/stepExecutor.js`）、主セレクタが数秒以内に見つからない場合、修復ヒントから導いたセレクタ候補を順に試し、それでも見つからなければ同じタグを持つ現在のページ上の要素を修復ヒントとの一致度でスコアリングして最も近いものを採用します。修復は無言では行わず、修復の都度 `🩹 セレクタ自動修復 <旧> -> <新>` をログ出力し、`healEvents`配列に記録します。どのセレクタが実際に効かなくなったかを実行結果（将来的にはレポート）で可視化し、テストが記録内容から静かにズレていくのを防ぎます。
 - **AIアサーション（任意機能）** — `aiAssert`シナリオステップは、自然言語のアサーションをページのテキストスナップショット（表示テキストと操作要素のアクセシブルネーム／role）と照合します。`core/ai/assertionAdapter.js`の任意の外部AI CLIアダプターを使うため、設定されたAIサービスへページのテキストが送信される場合があります。既定では無効で、サイト単位で`site.config.json`の`ai.assertionsEnabled: true`を設定します。他のステップ種別は決定論的な処理です。アサーション失敗時は理由を添えてステップを失敗とし、結果をログと`aiAssertions`配列に記録します。
-- **モバイル（iOS/Android）対応 — Appium経由** — `site.config.json`の`platform: "ios"|"android"`と`mobile`ブロック（`deviceName`・`platformVersion`・`app`または`bundleId`）を設定すると、Playwrightパイプラインの代わりに`core/mobile/*`が使われます。`appiumServer.js`がローカルのAppiumサーバーを起動し（このプロジェクト自身の`node_modules/.bin/appium`を使うため別途グローバルインストール不要）、`mobileSession.js`がWebdriverIOセッションをそこへ確立します（iOSはXCUITest、AndroidはUiAutomator2——ホスト側にXcodeまたはAndroid SDK＋起動中のシミュレータ/エミュレータ/実機は別途必要）。`mobileStepExecutor.js`が`mobileScenario.steps`で定義するWebdriverIOネイティブの小さめのステップ言語（`tap`・`fill`・`wait`・`waitForSelector`・`swipe`・`screenshot`・`loop`）を実行します。実行: `GET /api/sites/:id/mobile/run`（SSE）。
+- **モバイル（iOS/Android）対応 — Appium経由** — `site.config.json`の`platform: "ios"|"android"`と`mobile`ブロック（`deviceName`・`platformVersion`・`app`または`bundleId`）を設定すると、Playwrightパイプラインの代わりに`core/mobile/*`が使われます。`appiumServer.js`がローカルのAppiumサーバーを起動し（このプロジェクト自身の`node_modules/.bin/appium`を使うため別途グローバルインストール不要）、`mobileSession.js`がWebDriverセッションをそこへ確立します（iOSはXCUITest、AndroidはUiAutomator2——ホスト側にXcodeまたはAndroid SDK＋起動中のシミュレータ/エミュレータ/実機は別途必要）。`mobileStepExecutor.js`が`mobileScenario.steps`で定義するネイティブアプリ向けの小さめのステップ言語（`tap`・`fill`・`wait`・`waitForSelector`・`swipe`・`screenshot`・`loop`）を実行します。実行: `GET /api/sites/:id/mobile/run`（SSE）。
 
 各検出結果には重要度、OWASP 分類、根拠、修正案を表示します。自動検出はレビューの補助であり、脆弱性の確定や安全性の保証ではありません。
 
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: antennefrance/web-security-hub@v6.5.0
+      - uses: antennefrance/web-security-hub@v6.6.0
         with:
           path: .          # 検査するフォルダー
           fail-on: high    # critical, high, medium, low, info, none
@@ -146,6 +146,52 @@ npm run dynamic-scan -- https://staging.example.com/ --zap-url http://127.0.0.1:
 | `--fail-on-new-only` | `--baseline` と併用し、新しい指摘だけで失敗にする |
 
 終了コード：0 は `--fail-on` 以上の指摘なし、1 はあり、2 はエラー。指摘は確認の手がかりであり、指摘がなくても安全の証明にはなりません。
+
+## iOS アプリの検査（IPA）
+
+配布前の iOS ビルドを検査します。`.ipa` ファイルは手元のコンピューターで読み取るだけで、どこにも送信しません。アプリのソースコードは不要です。
+
+```bash
+npm run ipa-scan -- MyApp.ipa --markdown ipa.md --sarif ipa.sarif --fail-on high
+```
+
+次の項目を検査し、指摘ごとに OWASP MASVS の分類と具体的な修正方法を示します。
+
+- App Transport Security の例外（`NSAllowsArbitraryLoads`、平文 HTTP や TLS 1.0/1.1 を許可したドメイン）
+- デバッグ可能なビルド（`get-task-allow`）と開発用のプッシュ通知環境
+- バイナリの保護（PIE、スタック上の実行、スタック保護）
+- アプリや同梱フレームワークに埋め込まれた資格情報（秘密鍵、AWS、Stripe、Slack、GitHub、制限のない Google API キー。レポートでは値を伏せます）
+- 平文 HTTP の URL、検証環境や社内ネットワークの接続先、カスタム URL スキーム、Documents フォルダの共有
+- 同梱された鍵ファイル、`.env`、Git の管理データ、ソースファイル、データベース
+
+| オプション | 用途 |
+|---|---|
+| `--json`、`--markdown`、`--html`、`--sarif` | レポートを書き出す |
+| `--fail-on` | この重大度以上の指摘があれば終了コード 1 にする（`critical`、`high`（既定）、`medium`、`low`、`info`、`none`） |
+
+Ad Hoc または Development 署名のビルドを使ってください。App Store 版の実行ファイルは暗号化されているため、中の文字列は検査できません（レポートにその旨を表示します）。Xcode のアーカイブ内の `.app` は開発用に署名されているため `get-task-allow` が指摘されます。配布用に書き出してから検査してください。4 GB を超える ZIP64 形式には対応していません。この検査はアプリの中身を調べるもので、サーバーの応答は調べません。API は動的診断で確認してください。
+
+デスクトップアプリでは **iOSアプリ（IPA）** を開き、`.ipa` ファイルの絶対パスを入力して **IPA を検査** を選びます。指摘は画面の表示言語で表示され、HTML・Markdown・JSON・SARIF のレポートが保存されます。
+
+## iOS アプリの動的診断（シミュレータと ZAP）
+
+起動中の iOS シミュレータでアプリを動かし、アプリとサーバーの間の通信を ZAP で記録して Passive Scan にかけます。対象は、開発チームから受け取ったシミュレータ用ビルド（`.app`）か、シミュレータにインストール済みのアプリです。許可を得たシステムだけを検査してください。
+
+```bash
+docker compose -f docker-compose.zap.yml up -d
+npm run mobile-scan -- --device "iPhone 17" --app MyApp.app --scenario login.json \
+  --host api.example.com --system-proxy --json mobile.json --markdown mobile.md
+```
+
+- コマンドは次の順に処理します。ZAP のルート証明書をシミュレータに信頼させる → ZAP の新しいセッションを開始する → Appium（XCUITest）でアプリを起動する → シナリオの手順を実行する → ZAP の Passive Scan の完了を待つ → レポートを書き出す。手順は `tap`、`fill`、`wait`、`waitForSelector`、`swipe`、`screenshot`、`loop` です。セレクタは WebdriverIO のネイティブアプリ向け書式で、たとえば `~loginButton` のように書きます。1つの要素だけに一致させてください。
+- シミュレータは Mac のネットワーク設定を使います。`--system-proxy` を付けると、実行中だけ Mac の HTTP / HTTPS プロキシを ZAP に向けます。終了後は元の設定に戻し、失敗したときや Ctrl+C で止めたときも戻します。実行中は Mac の他のアプリの通信も ZAP を経由します。macOS が変更を拒否した場合は `sudo` がパスワードを求めます。設定を戻せなかった場合は、手動で戻すコマンドを表示します。`--system-proxy` を付けない場合は、プロキシを自分で設定してください。
+- `--host` を指定すると、指摘を自社のサーバー（サブドメインを含む）に絞ります。`--host` で指定したのに ZAP が通信を観測できなかったホストは報告します。証明書ピンニングで ZAP の証明書が拒否されたか、シナリオがその通信まで進まなかったかのどちらかです。このコマンドはピンニングを回避しません。そうした API は、ピンニングを外した検査用ビルドか `npm run dynamic-scan` で検査してください。
+- `--active --confirm-authorized` を付けると、続けて、アプリが通信した範囲内のサイトに ZAP の Active Scan を実行します。シミュレータには他のサービスの通信も流れるため `--host` の指定が必須です。攻撃的なリクエストを送るので、検証環境で実行してください。
+- `--baseline` と `--fail-on-new-only` は、動的診断と同じく、以前の `--json` レポートとの差分を扱います。
+
+必要なもの：Xcode をインストールした macOS と起動中のシミュレータ、ZAP 用の Docker。既定の経路からネットワークサービスを特定できない場合は、`--network-service` で指定してください。
+
+CI 向けには [docs/examples/ios-app-scan.yml](docs/examples/ios-app-scan.yml) に GitHub Actions の例があります。IPA 検査（どのランナーでも可、SARIF をアップロード）と、macOS ランナーでのシミュレータ診断の両方を含みます。GitHub の macOS ランナーには Docker がないため、ZAP は Homebrew で入れます。ランナー上では `--system-proxy` がパスワードなしでネットワーク設定を変更できます。
 
 ## 検証機能
 

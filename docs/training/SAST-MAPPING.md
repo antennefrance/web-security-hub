@@ -46,7 +46,7 @@ Authorize this target explicitly and run. Changing the source selection, finding
 
 ## 4. Optionally install and enable ZAP
 
-In the ZAP tab, install the optional environment. It downloads approximately 330 MB from the official ZAP/Temurin releases and validates pinned sizes/SHA-256 before extraction. ZAP 2.17.0 and Temurin JRE 17.0.20.1+1 are stored in private application data, separately from the app bundle. Java heap is limited to 512 MiB. Internet access is needed for initial installation; the installed engine can verify local targets offline. Cancellation removes partial staging. Check installation validates the local receipt/files and permits repair. Vendor notices are retained.
+In the ZAP tab, install the optional environment. It downloads approximately 350 MB from the official ZAP/Temurin releases and validates pinned sizes/SHA-256 before extraction. ZAP 2.17.1 and Temurin JRE 17.0.21.1+2 are stored in private application data, separately from the app bundle. Java heap is limited to 512 MiB. Internet access is needed for initial installation; the installed engine can verify local targets offline. Cancellation removes partial staging. Check installation validates the local receipt/files and permits repair. Vendor notices are retained.
 
 ![Optional engine setup](images/sast-zap-setup-en.png)
 
@@ -74,4 +74,4 @@ npm run verifier:run -- --source-plan /absolute/private/plan.json
 
 A source plan contains `sourceDir`, current `finding` metadata (ruleId, findingInstanceId, sourceDigest, relativePath, sourceSpan, routeMapping), `origin`, `normalValues`, `candidateValues`, `expectedJson`, `expectedStatus`, `authorized: true` and `useZap`. It uses the same strict contract and scope checks as the GUI. Flags cannot be mixed with campaign options. CLI prints JSON and private saved paths; cancellation exits 130. Existing baseline/changed/fixed campaigns remain available.
 
-Optional engines: [ZAP](https://www.zaproxy.org/download/) (Apache-2.0), [Temurin](https://adoptium.net/temurin/) (GPLv2 with Classpath Exception). The desktop installer excludes source-only Appium/WebdriverIO automation dependencies. The source tree still has extract-zip advisories through that optional automation chain; see [security](https://github.com/antennefrance/web-security-hub/blob/main/SECURITY.md).
+Optional engines: [ZAP](https://www.zaproxy.org/download/) (Apache-2.0), [Temurin](https://adoptium.net/temurin/) (GPLv2 with Classpath Exception). The desktop installer excludes source-only Appium/WebDriver automation dependencies.

@@ -8,11 +8,10 @@ const MAX_DEPTH = 5;
 
 /**
  * Minimal mobile counterpart to core/scenario/stepExecutor.js, driving a
- * WebdriverIO mobile session (core/mobile/mobileSession.js) instead of a
- * Playwright page. Selector strings follow WebdriverIO's own convention
+ * mobile driver (core/mobile/mobileSession.js) instead of a Playwright page.
+ * Selector strings use the notation WebdriverIO documents for native apps
  * (e.g. `~accessibilityId`, `-ios predicate string:...`, `android=...`,
- * plain XPath) — see https://webdriver.io/docs/selectors — this module does
- * not invent its own selector syntax.
+ * plain XPath); core/mobile/typed/session/mobileSelector.ts translates them.
  *
  * Deliberately smaller than the web step language for now: tap/fill/wait/
  * swipe/screenshot cover the actions needed to get a first mobile scenario

@@ -1,5 +1,5 @@
 'use strict';
-const { remote } = require('webdriverio');
+const { openMobileDriver } = require('../generated/mobile/typed/session/adapters/webdriverSession');
 const { AppiumServer } = require('./appiumServer');
 
 const DEFAULT_PORT = 4723;
@@ -15,7 +15,7 @@ const DEFAULT_PORT = 4723;
  * @property {(line:string)=>void} [log]
  */
 
-/** Lifecycle wrapper around one local Appium server + one WebdriverIO mobile session. */
+/** Lifecycle wrapper around one local Appium server + one WebDriver mobile session. */
 class MobileSession {
   /** @param {MobileOptions} opts */
   constructor(opts) {
@@ -30,13 +30,7 @@ class MobileSession {
     await this.server.start();
 
     const capabilities = buildCapabilities(this.opts);
-    this.driver = await remote({
-      hostname: '127.0.0.1',
-      port: this.opts.port || DEFAULT_PORT,
-      path: '/',
-      capabilities,
-      logLevel: 'silent',
-    });
+    this.driver = await openMobileDriver({ port: this.opts.port || DEFAULT_PORT, capabilities });
     return this.driver;
   }
 

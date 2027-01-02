@@ -14,7 +14,10 @@ const { NO_GRANTS, MCP_TOOLS } = require('../core/verifier/generated/domain/mcpP
 const ENTRY = path.resolve(__dirname, '..', 'core/verifier/generated/cli/mcp.js');
 const METADATA_TOOLS = ['cancel_job', 'get_job_status', 'get_report_summary', 'list_reports', 'vex_list_drafts', 'vex_suggest_status'];
 const textOf = result => result.content.map(part => part.text).join('');
-const waitFor = async check => { for (let i = 0; i < 600; i++) { const value = await check(); if (value) return value; await new Promise(r => setTimeout(r, 100)); } throw Error('timeout'); };
+const WAIT_MS = 60_000;
+/** Status polls stay below the server's own limit of 60 reads a minute, however long the job takes. */
+const STATUS_POLL_MS = 1_500;
+const waitFor = async (check, intervalMs = 100) => { for (let waited = 0; waited < WAIT_MS; waited += intervalMs) { const value = await check(); if (value) return value; await new Promise(r => setTimeout(r, intervalMs)); } throw Error('timeout'); };
 
 async function inMemory(grants) {
   const toolkit = createMcpToolkit({ grants, now: Date.now, id: () => require('node:crypto').randomUUID(),
@@ -77,7 +80,7 @@ test('over real stdio: run a verification, read its report, and prepare a VEX dr
     const started = await call('start_genetic_search', { mode: 'changed', maxTrials: 400 });
     assert.equal(started.data.state, 'running');
     assert.equal((await call('start_genetic_search', { mode: 'changed' })).isError, true);
-    const finished = await waitFor(async () => { const status = (await call('get_job_status', { jobId: started.data.jobId })).data; return status.state === 'running' ? null : status; });
+    const finished = await waitFor(async () => { const status = (await call('get_job_status', { jobId: started.data.jobId })).data; return status.state === 'running' ? null : status; }, STATUS_POLL_MS);
     assert.equal(finished.state, 'finished');
     assert.equal(finished.result.facts.reproduction, 'reproduced');
     const reportId = finished.result.reportId;

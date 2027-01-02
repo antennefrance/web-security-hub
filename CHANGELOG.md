@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Security updates: the desktop apps and the source launcher now use Node.js 24.24.0, which includes two Node.js security releases published since the version bundled in 6.5.0. The optional ZAP environment installs ZAP 2.17.1 and Temurin Java 17.0.21.1; install it again from the ZAP tab after updating.
+- Mobile automation in the source edition talks to Appium through the smaller `webdriver` package instead of WebdriverIO. This removes the `cheerio` and `domutils` packages, whose published advisories have no compatible fix. Scenario selectors keep the same notation for native apps; CSS and other web-only selectors, which cannot match a native element, are now rejected with an explanation.
+- Updated Appium (4.2.0), the iOS automation driver (13.17.11), ws, glob, minimatch, hono and ajv to versions with published security fixes or current releases.
 - New example GitHub Actions workflow, `docs/examples/ios-app-scan.yml`: inspect the IPA with SARIF upload, and scan the app on a macOS runner with ZAP installed by Homebrew.
 - New **iOS App (IPA)** tab in the desktop app: inspect an `.ipa` file by its path, read the findings in Japanese, English or French with their MASVS group, and download the saved HTML, Markdown, JSON and SARIF reports.
 - New `npm run mobile-scan` command: run an iOS app on a booted Simulator with Appium while ZAP records and passively scans its traffic. It trusts ZAP's certificate in the simulator, can point the Mac's proxy at ZAP for the run and restore it afterwards (`--system-proxy`), limits findings to your servers (`--host`) and reports servers whose traffic could not be seen, for example because of certificate pinning. `--active --confirm-authorized` adds a ZAP active scan of those servers. Reports are JSON or Markdown, with baseline comparison and an exit code for CI.

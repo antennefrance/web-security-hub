@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.6.0
 
 - Security updates: the desktop apps and the source launcher now use Node.js 24.24.0, which includes two Node.js security releases published since the version bundled in 6.5.0. The optional ZAP environment installs ZAP 2.17.1 and Temurin Java 17.0.21.1; install it again from the ZAP tab after updating.
 - Mobile automation in the source edition talks to Appium through the smaller `webdriver` package instead of WebdriverIO. This removes the `cheerio` and `domutils` packages, whose published advisories have no compatible fix. Scenario selectors keep the same notation for native apps; CSS and other web-only selectors, which cannot match a native element, are now rejected with an explanation.
